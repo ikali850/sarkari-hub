@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+<head th:replace="~{admin/fragments :: head('Recruitment')}"></head>
+
+<body>
+  <aside th:replace="~{admin/fragments :: nav('recs')}"></aside>
+  <main class="adm-main">
+    <div th:replace="~{admin/fragments :: flash}"></div>
+
+    <div class="row">
+      <div>
+        <h1 th:text="${rec.title}">Title</h1>
+        <div class="mu">
+          <a th:href="@{/admin/orgs/{id}(id=${rec.organization.id})}" th:text="${rec.organization.name}"></a> ·
+          <span class="chip" th:classappend="'st-' + ${rec.status.name().toLowerCase()}" th:text="${rec.status}"></span>
+          <span class="chip ok" th:if="${rec.published}">Published</span> ·
+          <span th:text="${@trackingService.currentStatus(rec)}"></span> ·
+          priority <span class="chip" th:classappend="${@priorityService.level(rec).name()}"
+            th:text="${@priorityService.level(rec)} + ' (' + ${@priorityService.score(rec)} + ')'"></span>
+        </div>
+      </div>
+      <div class="ctl" style="margin:0">
+        <a class="btn" th:if="${rec.published}" th:href="@{/job/{s}(s=${rec.slug})}" target="_blank">View on site</a>
+        <form sec:authorize="hasRole('ADMIN')" th:if="${!rec.published}"
+          th:action="@{/admin/recruitments/{id}/publish(id=${rec.id})}" method="post"><input type="hidden"
+            name="publish" value="true"><button class="btn p">Publish</button></form>
+        <form sec:authorize="hasRole('ADMIN')" th:if="${rec.published}"
+          th:action="@{/admin/recruitments/{id}/publish(id=${rec.id})}" method="post"><input type="hidden"
+            name="publish" value="false"><button class="btn">Hide from site</button></form>
+        <form sec:authorize="hasRole('ADMIN')" th:action="@{/admin/recruitments/{id}/delete(id=${rec.id})}"
+          method="post" data-confirm="Delete this recruitment and everything attached to it?"><button
+            class="btn d">Delete</button></form>
+      </div>
+    </div>
+
+    <div class="card" th:if="${finished && rec.status.name() == 'ACTIVE'}">
+      <h2>The final result is out</h2>
+      <p class="mu">Every phase is finished. Complete this recruitment to stop tracking. Archive it to move it out of
+        the active lists.</p>
+      <div class="ctl">
+        <form th:action="@{/admin/recruitments/{id}/complete(id=${rec.id})}" method="post"><input type="hidden"
+            name="archive" value="true"><button class="btn p">Complete and archive</button></form>
+        <form th:action="@{/admin/recruitments/{id}/complete(id=${rec.id})}" method="post"><input type="hidden"
+            name="archive" value="false"><button class="btn">Complete, keep visible</button></form>
+      </div>
+    </div>
+    <div class="card" th:if="${rec.status.name() == 'COMPLETED' || rec.status.name() == 'ARCHIVED'}">
+      <div class="row"><span>This recruitment is <b th:text="${rec.status}"></b>. Tracking is stopped.</span>
+        <form th:action="@{/admin/recruitments/{id}/reopen(id=${rec.id})}" method="post"><button class="btn">Reopen
+            tracking</button></form>
+      </div>
+    </div>
+
+    <!-- ===== basics ===== -->
+    <form class="card" th:object="${recruitment}" method="post" th:action="@{/admin/recruitments/{id}(id=${rec.id})}">
+      <h2>Basics</h2>
+      <div class="errbox" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+      <div class="fg">
+        <div class="f"><label>Organization</label>
+          <select name="organizationId">
+            <option th:each="o : ${orgs}" th:value="${o.id}" th:text="${o.shortName}"
+              th:selected="${o.id == rec.organization.id}"></option>
+          </select>
+        </div>
+        <div class="f"><label>Title</label><input th:field="*{title}" th:errorclass="field-err" maxlength="200"
+            required>
+          <div class="err" th:errors="*{title}"></div>
+        </div>
+        <div class="f"><label>Advertisement number</label><input th:field="*{advertisementNo}" maxlength="60"></div>
+        <div class="f"><label>Year</label><input type="number" th:field="*{year}">
+          <div class="err" th:errors="*{year}"></div>
+        </div>
+        <div class="f"><label>Total vacancies</label><input type="number" min="0" th:field="*{vacancies}">
+          <div class="err" th:errors="*{vacancies}"></div>
+        </div>
+        <div class="f"><label>Assigned editor</label>
+          <select name="editorId">
+            <option value="">Choose automatically</option>
+            <option th:each="u : ${editors}" th:value="${u.id}" th:text="${u.name}"
+              th:selected="${rec.assignedEditor != null && rec.assignedEditor.id == u.id}"></option>
+          </select>
+        </div>
+        <div class="f"><label>Public category</label>
+          <select th:field="*{manualCategory}">
+            <option value="">Automatic (from the current phase)</option>
+            <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}"></option>
+          </select>
+        </div>
+        <div class="f"><label>Trending position (1 to 50, empty = automatic by views)</label><input type="number"
+            min="1" max="50" th:field="*{trendingRank}">
+          <div class="err" th:errors="*{trendingRank}"></div>
+        </div>
+        <div class="f"><label>Priority override</label>
+          <select th:field="*{priorityOverride}">
+            <option value="">Automatic</option>
+            <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}"></option>
+          </select>
+        </div>
+      </div>
+      <div class="f"><label>Short summary</label><input th:field="*{summary}" maxlength="400"></div>
+      <label style="font-size:14px;color:var(--tx);margin-top:8px"><input type="checkbox" name="confirmDuplicate"
+          value="true">Save even if it looks like a duplicate</label>
+      <div class="ctl"><button class="btn p" type="submit">Save basics</button></div>
+    </form>
+
+    <!-- ===== sources ===== -->
+    <div class="card">
+      <h2>Official sources</h2>
+      <p class="mu">Where this information comes from. The tracker reads these pages to find the next phase. At least
+        one is required to publish.</p>
+      <div class="row" th:each="s : ${rec.sources}">
+        <span><b th:text="${s.label}"></b> <a th:href="${s.url}" target="_blank" rel="noopener noreferrer"
+            th:text="${s.url}"></a></span>
+        <form th:action="@{/admin/recruitments/{id}/sources/{sid}/delete(id=${rec.id},sid=${s.id})}" method="post"
+          data-confirm="Remove this source?"><button class="btn d sm">Remove</button></form>
+      </div>
+      <form th:action="@{/admin/recruitments/{id}/sources(id=${rec.id})}" method="post" class="ctl">
+        <input name="label" placeholder="Label (Official notification)" maxlength="80" required
+          style="width:auto;flex:1;min-width:160px">
+        <input name="url" placeholder="https://..." maxlength="500" required style="width:auto;flex:2;min-width:220px">
+        <button class="btn p">Add source</button>
+      </form>
+    </div>
+
+    <!-- ===== phases ===== -->
+    <div class="card" id="phases">
+      <h2>Phases: notification to final result</h2>
+      <p class="mu">Date based phases (Application, Exam) end on their date and are not monitored. When one ends, the
+        next awaited release (Admit Card, Result) is tracked automatically, by the engine or by hand. Each post group is
+        tracked on its own.</p>
+
+      <div th:each="g : ${views}">
+        <div class="mu" th:if="${!g.name().isBlank()}" style="margin-top:8px"><b th:text="${g.name()}"></b></div>
+        <div class="pipe">
+          <th:block th:each="v, st : ${g.phases()}">
+            <i th:if="${!st.first}">›</i>
+            <div class="ps" th:classappend="${v.state().name()}"><b th:text="${v.phase().name}"></b>
+              <span
+                th:text="${v.state().name() == 'DONE'} ? 'Completed' : (${v.state().name() == 'AWAITED'} ? 'Awaited: ' + (${v.phase().mode.name() == 'AUTO'} ? 'engine' : 'manual') : (${v.state().name() == 'RUNNING'} ? 'Running (not monitored)' : 'Waiting'))"></span>
+              <span th:text="${@fmt.ld(v.phase().expectedDate)}"></span>
+            </div>
+          </th:block>
+        </div>
+      </div>
+
+      <details class="card" th:each="p : ${rec.phases}" style="margin-top:8px;padding:0">
+        <summary style="cursor:pointer;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center">
+          <b th:text="${p.name}">Phase</b>
+          <span class="mu"
+            th:text="${p.groupName != null && !p.groupName.isBlank()} ? ${p.groupName} : 'All posts'"></span>
+          <span class="chip" th:text="${p.status}"></span>
+          <span class="mu" th:text="${@fmt.ld(p.expectedDate)}"></span>
+        </summary>
+        <div style="padding:0 12px 12px">
+          <form th:action="@{/admin/recruitments/{id}/phases/{pid}(id=${rec.id},pid=${p.id})}" method="post">
+            <div class="fg">
+              <div class="f"><label>Phase name</label><input name="name" th:value="${p.name}" maxlength="80" required>
+              </div>
+              <div class="f"><label>Post group (empty = all posts)</label><input name="groupName"
+                  th:value="${p.groupName}" maxlength="60"></div>
+              <div class="f"><label>Order</label><input type="number" name="sortOrder" th:value="${p.sortOrder}"></div>
+              <div class="f"><label>Status</label><select name="status">
+                  <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${p.status == s}">
+                  </option>
+                </select></div>
+              <div class="f"><label>Start date</label><input type="date" name="startDate" th:value="${p.startDate}">
+              </div>
+              <div class="f"><label>Expected or last date</label><input type="date" name="expectedDate"
+                  th:value="${p.expectedDate}"></div>
+              <div class="f"><label>Actual date</label><input type="date" name="actualDate" th:value="${p.actualDate}">
+              </div>
+              <div class="f"><label>Tracking mode</label><select name="mode">
+                  <option th:each="m : ${modes}" th:value="${m}"
+                    th:text="${m.name() == 'AUTO'} ? 'Auto (engine)' : 'Manual (editor checks)'"
+                    th:selected="${p.mode == m}"></option>
+                </select></div>
+              <div class="f"><label>Source URL for this phase</label><input name="sourceUrl" th:value="${p.sourceUrl}"
+                  maxlength="500" placeholder="https://..."></div>
+              <div class="f"><label>&nbsp;</label><label style="font-size:14px;color:var(--tx)"><input type="checkbox"
+                    name="awaitedRelease" value="true" th:checked="${p.awaitedRelease}">Ends only when released (admit
+                  card, result)</label></div>
+            </div>
+            <div class="ctl"><button class="btn p sm">Save phase</button>
+              <span class="mu" th:if="${p.lastCheckResult != null}"
+                th:text="'Last check: ' + ${p.lastCheckResult}"></span>
+            </div>
+          </form>
+          <div class="ctl">
+            <form th:if="${p.status.name() != 'COMPLETED'}"
+              th:action="@{/admin/recruitments/{id}/phases/{pid}/released(id=${rec.id},pid=${p.id})}" method="post">
+              <button class="btn sm">Mark released</button>
+            </form>
+            <form th:action="@{/admin/recruitments/{id}/phases/{pid}/postpone(id=${rec.id},pid=${p.id})}" method="post"
+              class="ctl" style="margin:0">
+              <input type="date" name="newDate" required style="width:auto"><input name="reason"
+                placeholder="Reason (for example extended)" maxlength="300" style="width:auto"><button
+                class="btn sm">Change date</button>
+            </form>
+            <form th:action="@{/admin/recruitments/{id}/phases/{pid}/delete(id=${rec.id},pid=${p.id})}" method="post"
+              data-confirm="Delete this phase?"><button class="btn d sm">Delete</button></form>
+          </div>
+        </div>
+      </details>
+      <div class="mu" th:if="${rec.phases.isEmpty()}" style="margin-top:10px">No phases yet. Add them below.</div>
+
+      <h3>Add phases</h3>
+      <div class="ctl">
+        <form th:action="@{/admin/recruitments/{id}/phases/template(id=${rec.id})}" method="post"><input type="hidden"
+            name="template" value="std"><button class="btn">Standard flow</button></form>
+        <form th:action="@{/admin/recruitments/{id}/phases/template(id=${rec.id})}" method="post"><input type="hidden"
+            name="template" value="common"><button class="btn">Common phases (several posts)</button></form>
+      </div>
+      <form th:action="@{/admin/recruitments/{id}/phases/template(id=${rec.id})}" method="post" class="ctl">
+        <input name="group" placeholder="Post group name (for example Constable)" maxlength="60"
+          style="width:auto;flex:1;min-width:200px">
+        <button class="btn" name="template" value="group">Add group: standard flow</button>
+        <button class="btn" name="template" value="premain">Add group: Pre + Main</button>
+      </form>
+      <form th:action="@{/admin/recruitments/{id}/phases(id=${rec.id})}" method="post" class="ctl">
+        <input name="name" placeholder="Single custom phase" maxlength="80" required
+          style="width:auto;flex:1;min-width:200px">
+        <input name="groupName" placeholder="Post group (optional)" maxlength="60" style="width:auto">
+        <input type="date" name="expectedDate" style="width:auto">
+        <label style="font-size:13px"><input type="checkbox" name="awaitedRelease" value="true">Awaited release</label>
+        <button class="btn p">Add phase</button>
+      </form>
+
+      <h3>Date changes</h3>
+      <div class="sc">
+        <table class="l">
+          <tr>
+            <th>When</th>
+            <th>Phase</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Reason</th>
+            <th>By</th>
+          </tr>
+          <tr th:each="c : ${changes}">
+            <td th:text="${@fmt.dt(c.changedAt)}"></td>
+            <td th:text="${c.phase.name}"></td>
+            <td th:text="${@fmt.ld(c.oldDate)}"></td>
+            <td th:text="${@fmt.ld(c.newDate)}"></td>
+            <td th:text="${c.reason}"></td>
+            <td th:text="${c.changedBy}"></td>
+          </tr>
+          <tr th:if="${changes.isEmpty()}">
+            <td colspan="6" class="mu">No date changes yet.</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== sections ===== -->
+    <div class="card" id="sections">
+      <h2>Post sections</h2>
+      <p class="mu">Each section has a heading and a description written in the editor (text, lists, tables, links). The
+        timeline on the public page is built from the phases above, so you do not write it here.</p>
+
+      <details class="card" th:each="s : ${rec.sections}" style="margin-top:8px;padding:0">
+        <summary style="cursor:pointer;padding:10px 12px;display:flex;justify-content:space-between;gap:10px">
+          <b th:text="${s.heading}">Heading</b>
+          <span class="mu" th:text="${s.visible} ? 'Visible' : 'Hidden'"></span>
+        </summary>
+        <div style="padding:0 12px 12px">
+          <form th:action="@{/admin/recruitments/{id}/sections/{sid}(id=${rec.id},sid=${s.id})}" method="post">
+            <div class="fg">
+              <div class="f"><label>Heading</label><input name="heading" th:value="${s.heading}" maxlength="100"
+                  required></div>
+              <div class="f"><label>Heading style</label><select name="headingStyle">
+                  <option value="bar" th:selected="${s.headingStyle == 'bar'}">Accent bar</option>
+                  <option value="fill" th:selected="${s.headingStyle == 'fill'}">Filled banner</option>
+                  <option value="line" th:selected="${s.headingStyle == 'line'}">Underline</option>
+                </select></div>
+              <div class="f"><label>Order</label><input type="number" name="sortOrder" th:value="${s.sortOrder}"></div>
+              <div class="f"><label>&nbsp;</label><label style="font-size:14px;color:var(--tx)"><input type="hidden"
+                    name="_visible" value="on"><input type="checkbox" name="visible" value="true"
+                    th:checked="${s.visible}">Visible</label></div>
+            </div>
+            <div class="f"><label>Description</label><textarea name="bodyHtml" data-rte
+                th:text="${s.bodyHtml}"></textarea></div>
+            <div class="ctl"><button class="btn p sm">Save section</button></div>
+          </form>
+          <form th:action="@{/admin/recruitments/{id}/sections/{sid}/delete(id=${rec.id},sid=${s.id})}" method="post"
+            data-confirm="Delete this section?" class="ctl"><button class="btn d sm">Delete section</button></form>
+        </div>
+      </details>
+      <div class="mu" th:if="${rec.sections.isEmpty()}" style="margin-top:10px">No sections yet. Add one below.</div>
+
+      <h3>Add a section</h3>
+      <form th:action="@{/admin/recruitments/{id}/sections(id=${rec.id})}" method="post">
+        <div class="fg">
+          <div class="f"><label>Heading</label><input name="heading" maxlength="100" required
+              placeholder="Eligibility and age limit"></div>
+          <div class="f"><label>Heading style</label><select name="headingStyle">
+              <option value="bar">Accent bar</option>
+              <option value="fill">Filled banner</option>
+              <option value="line">Underline</option>
+            </select></div>
+        </div>
+        <div class="f"><label>Description</label><textarea name="bodyHtml" data-rte></textarea></div>
+        <input type="hidden" name="_visible" value="on"><input type="hidden" name="visible" value="true">
+        <div class="ctl"><button class="btn p">Add section</button></div>
+      </form>
+    </div>
+  </main>
+  <div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+
+</html>

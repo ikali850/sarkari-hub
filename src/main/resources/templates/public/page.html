@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{public/fragments :: head(${title})}"></head>
+<body>
+<header th:replace="~{public/fragments :: header('')}"></header>
+<main class="pm">
+  <div class="pbody" style="max-width:760px" th:switch="${page}">
+    <h1 th:text="${title}">Title</h1>
+    <div th:case="'about'"><p>We collect government job notices and explain them in simple language. Every recruitment is tracked from the notification to the final result, so you always know the current phase and what comes next.</p></div>
+    <div th:case="'privacy'"><p>We store only what you submit in our forms (name, email, comment text). We do not sell personal data. Comments are shown publicly after review, and you can ask us to remove yours at any time.</p></div>
+    <div th:case="*"><p>The information on this website is provided for guidance only and may change. We are not a government body. Always confirm details on the official website before you apply or pay any fee.</p></div>
+  </div>
+</main>
+<footer th:replace="~{public/fragments :: footer}"></footer>
+<nav th:replace="~{public/fragments :: bottomnav('')}"></nav>
+<div th:replace="~{public/fragments :: scripts}"></div>
+</body>
+</html>

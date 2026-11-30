@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/fragments :: head('Alerts')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('alerts')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <h1>Alerts</h1>
+  <p class="mu">The engine only suggests. Nothing is published until you decide. Everything you accept or ignore is remembered, so it never comes back.</p>
+  <div class="card" th:each="a : ${newAlerts}">
+    <div class="row">
+      <div>
+        <span class="chip pr" th:text="${a.kind}">KIND</span>
+        <span class="chip" th:classappend="${a.priority.name()}" th:text="${a.priority}">HIGH</span>
+        <b th:text="${a.title}">Title</b>
+      </div>
+      <span class="mu" th:text="${@fmt.dt(a.createdAt)}"></span>
+    </div>
+    <div class="mu" th:if="${a.organization != null}" th:text="${a.organization.shortName} + (${a.confidence > 0} ? ' · confidence ' + ${a.confidence} + '%' : '')">Org</div>
+    <div class="mu" th:if="${a.recruitment != null}">Recruitment: <a th:href="@{/admin/recruitments/{id}(id=${a.recruitment.id})}" th:text="${a.recruitment.title}"></a></div>
+    <div th:if="${a.advertisementNo != null}" class="mu" th:text="'Advertisement no: ' + ${a.advertisementNo}"></div>
+    <div class="mu" th:if="${a.evidence != null}" th:text="${a.evidence}">evidence</div>
+    <div th:if="${a.url != null}"><a th:href="${a.url}" target="_blank" rel="noopener noreferrer" th:text="${a.url}">link</a></div>
+    <div class="ctl">
+      <form th:if="${a.kind.name() == 'NEW_NOTICE'}" th:action="@{/admin/alerts/{id}/create(id=${a.id})}" method="post"><button class="btn p">Create recruitment</button></form>
+      <form th:if="${a.kind.name() == 'PHASE_FOUND'}" th:action="@{/admin/alerts/{id}/phase(id=${a.id})}" method="post"><button class="btn p">Mark phase released</button></form>
+      <form th:if="${a.kind.name() == 'UPDATE' || a.kind.name() == 'DOCUMENT_REVISED' || a.kind.name() == 'NEW_NOTICE'}" th:action="@{/admin/alerts/{id}/existing(id=${a.id})}" method="post" class="ctl" style="margin:0">
+        <select name="recruitmentId" style="width:auto" required>
+          <option value="">Add to existing recruitment</option>
+          <option th:each="r : ${allRecs}" th:value="${r.id}" th:text="${r.title}" th:selected="${a.recruitment != null && a.recruitment.id == r.id}"></option>
+        </select>
+        <button class="btn">Add</button>
+      </form>
+      <form th:action="@{/admin/alerts/{id}/ignore(id=${a.id})}" method="post" class="ctl" style="margin:0">
+        <select name="reason" style="width:auto"><option>Not related to government recruitment</option><option>Not useful</option><option>Duplicate or already covered</option><option>Checked, no action needed</option></select>
+        <button class="btn d">Ignore and remember</button>
+      </form>
+    </div>
+  </div>
+  <div class="card mu" th:if="${newAlerts.isEmpty()}">No new alerts.</div>
+
+  <h2>Recently handled</h2>
+  <div class="card sc"><table class="l">
+    <tr><th>Alert</th><th>Result</th><th>By</th><th>When</th></tr>
+    <tr th:each="a : ${resolved}"><td><span class="chip gy" th:text="${a.kind}"></span> <span th:text="${a.title}"></span></td><td th:text="${a.resolution}"></td><td th:text="${a.resolvedBy}"></td><td th:text="${@fmt.dt(a.resolvedAt)}"></td></tr>
+  </table></div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/fragments :: head('Calendar')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('calendar')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <div class="row">
+    <h1 th:text="${month.getMonth()} + ' ' + ${month.getYear()}">Month</h1>
+    <div class="ctl" style="margin:0">
+      <a class="btn" th:href="@{/admin/calendar(month=${prev})}">Previous</a>
+      <a class="btn" th:href="@{/admin/calendar}">Today</a>
+      <a class="btn" th:href="@{/admin/calendar(month=${next})}">Next</a>
+    </div>
+  </div>
+  <div class="mu" style="margin-bottom:8px">
+    <span class="ev start" style="display:inline-block">Starts</span> <span class="ev end" style="display:inline-block">Ends</span>
+    <span class="ev expected" style="display:inline-block">Expected release</span> <span class="ev done" style="display:inline-block">Done</span>
+    <span class="ev task" style="display:inline-block">Task due</span>
+  </div>
+  <div class="two s">
+    <div class="card sc">
+      <table class="cal">
+        <tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+        <tr th:each="w : ${weeks}">
+          <td th:each="d : ${w}" th:classappend="${(d.inMonth() ? '' : 'out ') + (d.today() ? 'today' : '')}">
+            <span class="dn" th:text="${d.date().getDayOfMonth()}">1</span>
+            <a class="ev" th:each="e : ${d.events()}" th:classappend="${e.kind()}" th:title="${e.title()}" th:text="${e.title()}"
+               th:href="${e.recruitmentId() != null} ? @{/admin/recruitments/{id}(id=${e.recruitmentId()})} : @{/admin/tasks}">e</a>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Today</h2>
+        <div th:each="e : ${panel.today()}"><a class="ev" th:classappend="${e.kind()}" th:text="${e.title()}" th:href="${e.recruitmentId() != null} ? @{/admin/recruitments/{id}(id=${e.recruitmentId()})} : @{/admin/tasks}">e</a></div>
+        <div class="mu" th:if="${panel.today().isEmpty()}">Nothing today.</div>
+        <h3>Next 7 days</h3>
+        <div th:each="e : ${panel.next7()}"><span class="mu" th:text="${@fmt.ld(e.date())}"></span> <a class="ev" th:classappend="${e.kind()}" th:text="${e.title()}" th:href="${e.recruitmentId() != null} ? @{/admin/recruitments/{id}(id=${e.recruitmentId()})} : @{/admin/tasks}">e</a></div>
+        <h3>Overdue: check manually</h3>
+        <div th:each="w : ${panel.overdue()}"><a th:href="@{/admin/tracking}" th:text="${w.r().title} + ' / ' + ${w.p().name}">x</a> <span class="chip er" th:text="${w.overdueDays()} + 'd'"></span></div>
+        <div class="mu" th:if="${panel.overdue().isEmpty()}">Nothing overdue.</div>
+      </div>
+    </div>
+  </div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

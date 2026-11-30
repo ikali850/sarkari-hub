@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{public/fragments :: head(${r.title})}"></head>
+<body>
+<header th:replace="~{public/fragments :: header('')}"></header>
+<main class="pm">
+  <div th:replace="~{public/fragments :: messages}"></div>
+  <div class="pcol s">
+    <article>
+      <div class="pbody">
+        <div class="mu"><a th:href="@{/}">Home</a> › <a th:href="@{/category/{s}(s=${category.slug})}" th:text="${category.label}">Category</a></div>
+        <h1 style="margin:6px 0" th:text="${r.title}">Title</h1>
+        <div class="mu"><a th:href="@{/organization/{s}(s=${r.organization.slug})}" th:text="${r.organization.name}"></a> · Updated <span th:text="${@fmt.d(r.updatedAt)}"></span><span th:if="${r.vacancies > 0}" th:text="' · ' + ${r.vacancies} + ' vacancies'"></span></div>
+        <div class="banner" th:if="${r.status.name() == 'ACTIVE'}"><b>Current status:</b> <span th:text="${status}"></span></div>
+        <div class="banner" th:if="${r.status.name() != 'ACTIVE'}"><b>Final result declared.</b> This recruitment is complete. Kept here for reference.</div>
+        <p th:if="${r.summary != null}" th:text="${r.summary}"></p>
+
+        <h3 class="h-bar">Recruitment progress</h3>
+        <th:block th:each="g : ${views}">
+          <div class="mu" th:if="${!g.name().isBlank()}" style="margin-top:8px"><b th:text="${g.name()}"></b></div>
+          <div class="tlp">
+            <div th:each="v : ${g.phases()}" th:classappend="${v.state().name()}">
+              <b th:text="${v.phase().name}">Phase</b>
+              <span class="mu" th:switch="${v.state().name()}">
+                <span th:case="'DONE'" th:text="'Completed' + (${v.phase().actualDate != null} ? ' · ' + ${@fmt.ld(v.phase().actualDate)} : '')"></span>
+                <span th:case="'AWAITED'" th:text="'Awaited' + (${v.phase().expectedDate != null} ? ' · expected ' + ${@fmt.ld(v.phase().expectedDate)} : '')"></span>
+                <span th:case="'RUNNING'" th:text="'Ongoing' + (${v.phase().expectedDate != null} ? ' · until ' + ${@fmt.ld(v.phase().expectedDate)} : '')"></span>
+                <span th:case="*" th:text="'Upcoming' + (${v.phase().expectedDate != null} ? ' · ' + ${@fmt.ld(v.phase().expectedDate)} : '')"></span>
+              </span>
+            </div>
+          </div>
+        </th:block>
+
+        <th:block th:each="s : ${sections}">
+          <h3 th:class="'h-' + ${s.headingStyle}" th:text="${s.heading}">Heading</h3>
+          <div class="body" th:utext="${s.bodyHtml}"></div>
+        </th:block>
+
+        <th:block th:if="${!done.isEmpty() || !dateChanges.isEmpty()}">
+          <h3 class="h-bar">Latest updates</h3>
+          <p th:each="p : ${done}"><b th:text="${@fmt.ld(p.actualDate)}"></b>: <span th:text="${p.name}"></span> <span th:if="${!p.groupName.isBlank()}" th:text="'(' + ${p.groupName} + ')'"></span> completed</p>
+          <p th:each="c : ${dateChanges}"><b th:text="${@fmt.dt(c.changedAt)}"></b>: <span th:text="${c.phase.name}"></span> date changed from <span th:text="${@fmt.ld(c.oldDate)}"></span> to <span th:text="${@fmt.ld(c.newDate)}"></span> <span class="mu" th:if="${c.reason != '-'}" th:text="'(' + ${c.reason} + ')'"></span></p>
+        </th:block>
+
+        <th:block th:if="${!r.sources.isEmpty()}">
+          <h3 class="h-bar">Official sources</h3>
+          <p th:each="s : ${r.sources}"><a th:href="${s.url}" target="_blank" rel="noopener noreferrer" th:text="${s.label}">Source</a></p>
+        </th:block>
+        <p class="mu">Always confirm the details on the official website before applying.</p>
+      </div>
+
+      <div class="pbody" id="comments">
+        <h2 th:text="'Comments (' + ${comments.size()} + ')'">Comments</h2>
+        <div class="pi" th:each="c : ${comments}">
+          <span><b th:text="${c.name}"></b> <span class="m" th:text="${@fmt.d(c.createdAt)}"></span></span>
+          <span th:text="${c.text}"></span>
+          <span class="m" th:if="${c.adminReply != null}" th:text="'Reply: ' + ${c.adminReply}" style="border-left:3px solid var(--pr);padding-left:8px"></span>
+        </div>
+        <div class="mu" th:if="${comments.isEmpty()}">No comments yet.</div>
+        <form th:action="@{/job/{s}/comment(s=${r.slug})}" method="post" th:object="${comment}" style="margin-top:12px">
+          <input th:field="*{name}" maxlength="40" placeholder="Your name" required>
+          <textarea th:field="*{text}" rows="3" maxlength="500" placeholder="Write a comment (max 500 characters)" required></textarea>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="ctl"><button class="btn p" type="submit">Post comment</button><span class="mu">Comments appear after review.</span></div>
+        </form>
+      </div>
+    </article>
+    <aside>
+      <div class="pb"><h2>Trending</h2>
+        <ol class="trl"><li th:each="t, st : ${trending}"><a th:href="@{/job/{s}(s=${t.slug})}"><i th:text="${st.count}">1</i><span th:text="${t.title}">Title</span></a></li></ol></div>
+      <div class="pb" th:if="${!related.isEmpty()}" style="margin-top:14px"><h2>Related posts</h2>
+        <th:block th:each="x : ${related}"><div th:replace="~{public/fragments :: item(${x})}"></div></th:block></div>
+    </aside>
+  </div>
+</main>
+<footer th:replace="~{public/fragments :: footer}"></footer>
+<nav th:replace="~{public/fragments :: bottomnav('')}"></nav>
+<div th:replace="~{public/fragments :: scripts}"></div>
+</body>
+</html>

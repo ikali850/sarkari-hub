@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/fragments :: head('How it works')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('help')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <h1>How this application works</h1>
+  <div class="card">
+    <h2>1. The idea</h2>
+    <p>You track every recruitment from <b>notification to final result</b>. Each recruitment belongs to an organization and is made of <b>phases</b>. One notification can cover several posts (for example Constable and Sub Inspector), and each post group has its own phases (admit card, exam, result, pre and main) and is tracked separately.</p>
+    <h2>2. Lifecycle</h2>
+    <p><b>Draft</b> (being written) → <b>Active</b> (published and tracked) → <b>Completed</b> (final result is out) → <b>Archived</b> (optional). When every phase is finished, the dashboard asks you to complete and archive it.</p>
+    <h2>3. What is tracked, and when</h2>
+    <ul>
+      <li><b>Date based phases</b> (Application, Exam) are not monitored. They end on their date.</li>
+      <li>When one ends, the next <b>awaited release</b> (Admit Card, Result, Final Result) becomes the tracked phase. It appears in the Tracking queue, and a task is created automatically for the editor.</li>
+      <li>Each phase is <b>Auto</b> (the engine checks its sources) or <b>Manual</b> (you check it).</li>
+      <li>The queue is ordered by priority (vacancies, organization importance, nearest date, reader interest), so with hundreds of posts you only see what needs action.</li>
+    </ul>
+    <h2>4. Engine module A: organization scanner (new notices)</h2>
+    <ul>
+      <li>Every organization has URLs (notice page, recruitment page, results page) and a scan frequency: daily or weekly.</li>
+      <li>The scanner reads the links, skips unchanged pages (content hash), and classifies each link with the keyword lists in application.yml. For PDFs it reads the first pages to find the advertisement number.</li>
+      <li>A new notice becomes an <b>alert</b>. You choose: create a recruitment, add it to an existing one, or ignore it with a reason.</li>
+      <li><b>Duplicates:</b> every handled item is remembered by URL and by title in the Notice archive, so it is never alerted twice. A recruitment with the same advertisement number or a very similar title is matched to the existing one. A revised PDF at a known URL raises a "document revised" alert.</li>
+      <li>Noise (tenders, holidays, circulars) is remembered automatically, and you can restore it from the archive.</li>
+    </ul>
+    <h2>5. Engine module B: phase tracker (open recruitments)</h2>
+    <ul>
+      <li>For each tracked phase it reads the phase source, the sources saved on the recruitment, and the organization notice pages, looking for the phase keywords plus the advertisement number or title words.</li>
+      <li><b>Found:</b> an alert. Accepting it marks the phase released, and the next phase is tracked.</li>
+      <li><b>Not found:</b> the check is logged. Once the expected date has passed, the phase shows as overdue and a manual task is created.</li>
+      <li>High priority or near dates are checked every few hours, others once a day.</li>
+    </ul>
+    <h2>6. When the engine finds nothing</h2>
+    <p>Open the Tracking queue. Overdue rows need a manual check. Check the official source, then press <b>Mark released</b>, <b>Change date</b> (the reason is recorded), or <b>Checked today, not out</b>.</p>
+    <h2>7. Calendar</h2>
+    <p>Shows what starts, ends or is expected each day, which tasks are due, and what is overdue. The Today panel is also on the dashboard.</p>
+    <h2>8. Public site</h2>
+    <p>Posts are grouped by their current phase (Latest Jobs, Admit Card, Exam, Result and so on) and show a progress timeline per post group. Trending top 10: pin positions on a recruitment, or leave it automatic by views. Organization pages list all recruitments of an organization.</p>
+    <h2>9. Security</h2>
+    <p>BCrypt passwords, account lockout, CSRF protection, session rotation, role based access, sanitized rich text, request limits on public forms and login, honeypot fields, and protection against the scanner being pointed at private network addresses.</p>
+    <h2>10. Settings</h2>
+    <p>All settings are in <code>application.yml</code>. See the Engine page for the values in effect.</p>
+  </div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

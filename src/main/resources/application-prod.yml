@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/sarkarihub?useSSL=true&serverTimezone=UTC}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate      # create the schema once with ddl-auto=update, then keep validate (or use Flyway)
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+app:
+  seed-demo: false

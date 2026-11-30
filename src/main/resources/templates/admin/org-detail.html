@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{admin/fragments :: head('Organization')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('orgs')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <div class="row">
+    <div><h1 th:text="${org.name}">Name</h1>
+      <div class="mu"><span th:text="${org.shortName}"></span> · <span th:text="${org.state}"></span> · importance <span th:text="${org.importance}"></span> ·
+        <span th:text="${org.monitoringEnabled} ? 'scanned ' + ${org.scanFrequency} : 'monitoring off'"></span> · last scan <span th:text="${@fmt.dt(org.lastScanAt)}"></span></div></div>
+    <div class="ctl" style="margin:0" sec:authorize="hasRole('ADMIN')">
+      <a class="btn" th:href="@{/admin/orgs/{id}/edit(id=${org.id})}">Edit</a>
+      <form th:action="@{/admin/engine/scan/{id}(id=${org.id})}" method="post"><button class="btn p">Scan now</button></form>
+      <form th:action="@{/admin/orgs/{id}/delete(id=${org.id})}" method="post" data-confirm="Delete this organization?"><button class="btn d">Delete</button></form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>URLs the scanner reads</h2>
+    <p class="mu">Add the notice page, recruitment page, results page and so on. Change the CSS selector per site to read the right links, and choose the adapter if you add your own.</p>
+    <div th:each="s : ${org.sources}" class="card" style="margin-bottom:8px">
+      <form th:action="@{/admin/orgs/{id}/sources/{sid}(id=${org.id},sid=${s.id})}" method="post" sec:authorize="hasRole('ADMIN')">
+        <div class="fg">
+          <div class="f"><label>Label</label><input name="label" th:value="${s.label}" maxlength="80" required></div>
+          <div class="f"><label>URL</label><input name="url" th:value="${s.url}" maxlength="500" required></div>
+          <div class="f"><label>Type</label><select name="type"><option th:each="t : ${T(com.sarkarihub.domain.Enums$SourceType).values()}" th:value="${t}" th:text="${t}" th:selected="${s.type == t}"></option></select></div>
+          <div class="f"><label>CSS selector for links</label><input name="itemSelector" th:value="${s.itemSelector}" maxlength="200"></div>
+          <div class="f"><label>Adapter</label><select name="adapterType"><option th:each="a : ${adapterTypes}" th:value="${a}" th:text="${a}" th:selected="${s.adapterType == a}"></option></select></div>
+          <div class="f"><label>&nbsp;</label><label style="font-size:14px;color:var(--tx)"><input type="hidden" name="_enabled" value="on"><input type="checkbox" name="enabled" value="true" th:checked="${s.enabled}">Enabled</label></div>
+        </div>
+        <div class="ctl"><button class="btn p sm">Save</button></div>
+      </form>
+      <form th:action="@{/admin/orgs/{id}/sources/{sid}/delete(id=${org.id},sid=${s.id})}" method="post" data-confirm="Remove this source?" sec:authorize="hasRole('ADMIN')"><button class="btn d sm">Remove</button></form>
+      <div class="mu">Status: <span class="chip" th:classappend="${s.lastStatus == 'OK'} ? 'ok' : (${s.lastStatus == 'FAILED'} ? 'er' : 'gy')" th:text="${s.lastStatus ?: 'Not scanned'}"></span>
+        · last scan <span th:text="${@fmt.dt(s.lastScanAt)}"></span> <span th:if="${s.lastError != null}" th:text="'· ' + ${s.lastError}"></span></div>
+    </div>
+    <div class="mu" th:if="${org.sources.isEmpty()}">No URLs yet.</div>
+    <form th:action="@{/admin/orgs/{id}/sources(id=${org.id})}" method="post" sec:authorize="hasRole('ADMIN')">
+      <h3>Add a URL</h3>
+      <div class="fg">
+        <div class="f"><label>Label</label><input name="label" maxlength="80" required placeholder="Notices"></div>
+        <div class="f"><label>URL</label><input name="url" maxlength="500" required placeholder="https://..."></div>
+        <div class="f"><label>Type</label><select name="type"><option th:each="t : ${T(com.sarkarihub.domain.Enums$SourceType).values()}" th:value="${t}" th:text="${t}"></option></select></div>
+        <div class="f"><label>CSS selector for links</label><input name="itemSelector" value="a[href]" maxlength="200"></div>
+        <div class="f"><label>Adapter</label><select name="adapterType"><option th:each="a : ${adapterTypes}" th:value="${a}" th:text="${a}"></option></select></div>
+        <div class="f"><label>&nbsp;</label><label style="font-size:14px;color:var(--tx)"><input type="hidden" name="_enabled" value="on"><input type="checkbox" name="enabled" value="true" checked>Enabled</label></div>
+      </div>
+      <div class="ctl"><button class="btn p">Add URL</button></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2>Recruitments of this organization</h2><a class="btn p" th:href="@{/admin/recruitments/new(org=${org.id})}">New recruitment</a></div>
+    <div class="sc"><table class="l">
+      <tr><th>Title</th><th>Status</th><th>Current phase</th><th>Updated</th></tr>
+      <tr th:each="r : ${recs}">
+        <td><a th:href="@{/admin/recruitments/{id}(id=${r.id})}" th:text="${r.title}"></a></td>
+        <td><span class="chip" th:classappend="'st-' + ${r.status.name().toLowerCase()}" th:text="${r.status}"></span> <span class="chip ok" th:if="${r.published}">Published</span></td>
+        <td th:text="${@trackingService.currentStatus(r)}"></td>
+        <td th:text="${@fmt.d(r.updatedAt)}"></td>
+      </tr>
+      <tr th:if="${recs.isEmpty()}"><td colspan="4" class="mu">No recruitments yet.</td></tr>
+    </table></div>
+  </div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

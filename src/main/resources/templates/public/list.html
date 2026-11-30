@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head th:replace="~{public/fragments :: head(${title})}"></head>
+
+<body>
+  <header th:replace="~{public/fragments :: header('')}"></header>
+  <main class="pm">
+    <div class="pcol s">
+      <div>
+        <div class="pbody">
+          <h1 th:text="${title}" style="border-bottom:3px solid #2563eb;padding-bottom:8px;">Title</h1>
+          <div class="mu" th:text="${pager.total()} + ' posts'"></div>
+        </div>
+        <div class="pb">
+          <th:block th:each="r : ${pager.items()}">
+            <div th:replace="~{public/fragments :: item(${r})}"></div>
+          </th:block>
+          <div class="pi mu" th:if="${pager.items().isEmpty()}">No posts found.</div>
+        </div>
+        <div class="ctl" style="justify-content:center">
+          <a class="btn" th:if="${pager.page() > 0}" th:href="@{${base}(q=${q},page=${pager.page() - 1})}">Previous</a>
+          <span class="mu" th:text="'Page ' + ${pager.page() + 1} + ' of ' + ${pager.pages()}"></span>
+          <a class="btn" th:if="${pager.page() + 1 < pager.pages()}"
+            th:href="@{${base}(q=${q},page=${pager.page() + 1})}">Next</a>
+        </div>
+      </div>
+      <aside>
+        <div class="pb">
+          <h2>Trending</h2>
+          <ol class="trl">
+            <li th:each="r, st : ${trending}"><a th:href="@{/job/{s}(s=${r.slug})}"><i th:text="${st.count}">1</i><span
+                  th:text="${r.title}">Title</span></a></li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer th:replace="~{public/fragments :: footer}"></footer>
+  <nav th:replace="~{public/fragments :: bottomnav('')}"></nav>
+  <div th:replace="~{public/fragments :: scripts}"></div>
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/fragments :: head('Notice archive')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('archive')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <h1>Notice archive</h1>
+  <p class="mu">Everything the scanner has already handled. These notices are never alerted again. Restore an item to let it appear in a future scan.</p>
+  <div class="card sc"><table class="l">
+    <tr><th>First seen</th><th>Notice</th><th>Reason</th><th></th></tr>
+    <tr th:each="s : ${items}">
+      <td th:text="${@fmt.dt(s.firstSeenAt)}"></td><td th:text="${s.title}"></td><td th:text="${s.reason}"></td>
+      <td><form th:action="@{/admin/archive/{id}/restore(id=${s.id})}" method="post"><button class="btn sm">Restore</button></form></td>
+    </tr>
+    <tr th:if="${items.isEmpty()}"><td colspan="4" class="mu">Nothing archived yet.</td></tr>
+  </table></div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

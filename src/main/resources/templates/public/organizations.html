@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{public/fragments :: head('Organizations')}"></head>
+<body>
+<header th:replace="~{public/fragments :: header('organizations')}"></header>
+<main class="pm">
+  <div class="pbody"><h1>Organizations</h1><div class="mu">Browse recruitments by the organization that announced them.</div></div>
+  <div class="pb">
+    <a class="pi" th:each="o : ${orgs}" th:href="@{/organization/{s}(s=${o.slug})}">
+      <span class="t" th:text="${o.name}">Name</span><span class="m" th:text="${o.shortName} + ' · ' + ${counts.get(o.id)} + ' posts'"></span>
+    </a>
+    <div class="pi mu" th:if="${orgs.isEmpty()}">No organizations yet.</div>
+  </div>
+</main>
+<footer th:replace="~{public/fragments :: footer}"></footer>
+<nav th:replace="~{public/fragments :: bottomnav('organizations')}"></nav>
+<div th:replace="~{public/fragments :: scripts}"></div>
+</body>
+</html>

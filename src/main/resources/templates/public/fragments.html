@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title th:text="${title} + ' | ' + ${site.name}">Site</title>
+  <meta name="description" th:content="${site.tagline}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="pw-head" th:fragment="header(active)">
+  <div class="pc phi">
+    <a class="plogo" th:href="@{/}" th:text="${site.name}">Site</a>
+    <form class="psf" th:action="@{/search}" method="get" role="search">
+      <input name="q" maxlength="80" placeholder="Search jobs, results, admit cards" aria-label="Search" th:value="${q}"><button type="submit">Search</button>
+    </form>
+    <button class="theme" type="button" data-theme-toggle aria-label="Toggle dark mode">&#9680;</button>
+  </div>
+  <nav class="pc pn" aria-label="Categories">
+    <a th:each="c : ${categories}" th:href="@{/category/{s}(s=${c.slug})}" th:text="${c.label}" th:classappend="${active == c.slug} ? 'on'">Cat</a>
+    <a th:href="@{/organizations}" th:classappend="${active == 'organizations'} ? 'on'">Organizations</a>
+  </nav>
+</header>
+<footer class="pf" th:fragment="footer">
+  <div class="pc">
+    <div><b th:text="${site.name}"></b><p class="mu" th:text="${site.footer}"></p></div>
+    <div><b>Categories</b><a th:each="c : ${categories}" th:href="@{/category/{s}(s=${c.slug})}" th:text="${c.label}">Cat</a></div>
+    <div><b>Information</b><a th:href="@{/organizations}">Organizations</a><a th:href="@{/about}">About us</a><a th:href="@{/contact}">Contact us</a><a th:href="@{/privacy}">Privacy policy</a><a th:href="@{/terms}">Terms and disclaimer</a><a th:href="@{/admin}">Admin login</a></div>
+  </div>
+</footer>
+<div class="bnw" th:fragment="bottomnav(active)">
+  <nav class="bn" aria-label="Main">
+    <a th:href="@{/}" th:classappend="${active == 'home'} ? 'on'">
+      <span class="ic">&#8962;</span><em>Home</em>
+    </a>
+    <a th:href="@{/category/latest-jobs}" th:classappend="${active == 'latest-jobs'} ? 'on'">
+      <span class="ic">&#128188;</span><em>Jobs</em>
+    </a>
+    <a th:href="@{/category/admit-card}" th:classappend="${active == 'admit-card'} ? 'on'">
+      <span class="ic">&#127903;</span><em>Admit Card</em>
+    </a>
+    <a th:href="@{/category/result}" th:classappend="${active == 'result'} ? 'on'">
+      <span class="ic">&#127942;</span><em>Result</em>
+    </a>
+    <button type="button" data-more-open aria-haspopup="dialog" aria-controls="moreSheet"
+            th:classappend="${active == 'organizations' or active == 'more'} ? 'on'">
+      <span class="ic">&#9776;</span><em>More</em>
+    </button>
+  </nav>
+
+  <div class="ms-back" data-more-close hidden></div>
+  <section class="ms" id="moreSheet" role="dialog" aria-label="More options" hidden>
+    <div class="ms-grip"></div>
+
+    <h3>Categories</h3>
+    <div class="ms-grid">
+      <a th:each="c : ${categories}" th:href="@{/category/{s}(s=${c.slug})}" th:text="${c.label}">Cat</a>
+    </div>
+
+    <h3>Information</h3>
+    <div class="ms-list">
+      <a th:href="@{/organizations}">&#127970; Organizations</a>
+      <a th:href="@{/about}">&#8505; About us</a>
+      <a th:href="@{/contact}">&#9993; Contact us</a>
+      <a th:href="@{/privacy}">&#128274; Privacy policy</a>
+      <a th:href="@{/terms}">&#128196; Terms and disclaimer</a>
+    </div>
+  </section>
+</div>
+<div th:fragment="item(r)" class="pi">
+  <a class="t" th:href="@{/job/{s}(s=${r.slug})}" style="text-decoration:none;color:inherit"><span th:text="${r.title}">Title</span><span class="nw" th:if="${@fmt.recent(r.updatedAt, 3)}">NEW</span></a>
+  <span class="m"><span th:text="${r.organization.shortName}"></span> · <span th:text="${@fmt.d(r.updatedAt)}"></span><span th:if="${r.vacancies > 0}" th:text="' · ' + ${r.vacancies} + ' posts'"></span></span>
+</div>
+<div th:fragment="messages">
+  <div class="msg" th:if="${msg}" th:text="${msg}"></div>
+  <div class="errbox" th:if="${error}" th:text="${error}"></div>
+</div>
+<div th:fragment="scripts"><script th:src="@{/js/app.js}"></script></div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{public/fragments :: head('Home')}"></head>
+<body>
+<header th:replace="~{public/fragments :: header('home')}"></header>
+<main class="pm">
+  <section class="hero">
+    <h1 th:text="${site.tagline}">Tagline</h1>
+    <div class="chips"><a th:each="c : ${categories}" th:href="@{/category/{s}(s=${c.slug})}" th:text="${c.label}">Cat</a></div>
+  </section>
+  <div class="pgrid">
+    <section class="pb">
+      <h2>Trending top 10</h2>
+      <ol class="trl">
+        <li th:each="r, st : ${trending}"><a th:href="@{/job/{s}(s=${r.slug})}"><i th:text="${st.count}">1</i><span th:text="${r.title}">Title</span></a></li>
+        <li th:if="${trending.isEmpty()}" class="pi mu">Nothing trending yet.</li>
+      </ol>
+    </section>
+    <section class="pb" th:if="${!closing.isEmpty()}" style="--bc:#dc2626">
+      <h2>Last date near</h2>
+      <a class="pi" th:each="c : ${closing}" th:href="@{/job/{s}(s=${c.r().slug})}">
+        <span class="t" th:text="${c.r().title}">Title</span>
+        <span class="m" th:text="${c.days() == 0} ? 'Last date is today' : ${c.days()} + ' days left (' + ${@fmt.ld(c.p().expectedDate)} + ')'"></span>
+      </a>
+    </section>
+  </div>
+  <div class="pgrid">
+    <section class="pb" th:each="e : ${boxes.entrySet()}">
+      <h2 th:text="${e.key.label}">Category</h2>
+      <th:block th:each="r : ${e.value}"><div th:replace="~{public/fragments :: item(${r})}"></div></th:block>
+      <a class="pva" th:href="@{/category/{s}(s=${e.key.slug})}" th:text="'View all ' + ${e.key.label}">View all</a>
+    </section>
+  </div>
+  <div class="pbody mu" th:if="${boxes.isEmpty()}">No posts have been published yet.</div>
+</main>
+<footer th:replace="~{public/fragments :: footer}"></footer>
+<nav th:replace="~{public/fragments :: bottomnav('home')}"></nav>
+<div th:replace="~{public/fragments :: scripts}"></div>
+</body>
+</html>

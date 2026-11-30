@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/fragments :: head('Users')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('users')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <h1>Users and roles</h1>
+  <p class="mu"><b>Admin</b>: everything, including users, organizations, engine and publishing. <b>Editor</b>: writes recruitments, tracks phases, works on tasks and the inbox. Disable keeps the account and its history. Delete removes it and reassigns its open work to you.</p>
+  <div class="card sc">
+    <table class="l">
+      <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>New password</th><th></th></tr>
+      <tr th:each="u : ${users}">
+        <td th:text="${u.name}"></td><td th:text="${u.email}"></td>
+        <td><form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post"><select name="role" style="width:auto"><option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${u.role == r}"></option></select> <button class="btn sm">Set</button></form></td>
+        <td><span class="chip" th:classappend="${u.enabled} ? 'ok' : 'gy'" th:text="${u.enabled} ? 'Active' : 'Disabled'"></span>
+          <form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" style="display:inline"><button class="btn sm" th:text="${u.enabled} ? 'Disable' : 'Enable'">Toggle</button></form></td>
+        <td><form th:action="@{/admin/users/{id}/password(id=${u.id})}" method="post"><input type="password" name="password" placeholder="At least 10 characters" minlength="10" maxlength="100" autocomplete="new-password" style="width:auto"> <button class="btn sm">Set</button></form></td>
+        <td><form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post" data-confirm="Delete this user? Their open work will be reassigned to you."><button class="btn d sm">Delete</button></form></td>
+      </tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Add user</h2>
+    <form th:action="@{/admin/users}" method="post">
+      <div class="fg">
+        <div class="f"><label>Name</label><input name="name" maxlength="80" required></div>
+        <div class="f"><label>Email</label><input type="email" name="email" maxlength="120" required></div>
+        <div class="f"><label>Role</label><select name="role"><option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r.name() == 'EDITOR'}"></option></select></div>
+        <div class="f"><label>Password (10+ characters, letters and digits)</label><input type="password" name="password" minlength="10" maxlength="100" autocomplete="new-password" required></div>
+      </div>
+      <div class="ctl"><button class="btn p">Add user</button></div>
+    </form>
+  </div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

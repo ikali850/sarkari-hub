@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/fragments :: head('Engine and logs')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('engine')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <h1>Engine and scan log</h1>
+  <div class="card">
+    <h2>Organization scanner</h2>
+    <p class="mu">Runs automatically (see app.engine in application.yml). Each organization is scanned daily or weekly, as set on its page. "Scan due" scans only the ones that are due, "Scan all now" scans every monitored organization.</p>
+    <div class="ctl">
+      <form th:action="@{/admin/engine/scan-all}" method="post"><input type="hidden" name="force" value="false"><button class="btn p">Scan due organizations</button></form>
+      <form th:action="@{/admin/engine/scan-all}" method="post"><input type="hidden" name="force" value="true"><button class="btn">Scan all now</button></form>
+      <form th:action="@{/admin/engine/track-all}" method="post"><input type="hidden" name="force" value="true"><button class="btn">Check all watched phases now</button></form>
+    </div>
+    <div class="sc"><table class="l" style="margin-top:10px">
+      <tr><th>Organization</th><th>Frequency</th><th>Monitoring</th><th>Last scan</th><th>Sources</th><th></th></tr>
+      <tr th:each="o : ${orgs}">
+        <td><a th:href="@{/admin/orgs/{id}(id=${o.id})}" th:text="${o.shortName}">UPPRPB</a></td>
+        <td th:text="${o.scanFrequency}">DAILY</td>
+        <td><span class="chip" th:classappend="${o.monitoringEnabled} ? 'ok' : 'gy'" th:text="${o.monitoringEnabled} ? 'On' : 'Off'"></span></td>
+        <td th:text="${@fmt.dt(o.lastScanAt)}">-</td>
+        <td>
+          <div th:each="s : ${o.sources}" class="mu"><span th:text="${s.label}"></span>: <span class="chip" th:classappend="${s.lastStatus == 'OK'} ? 'ok' : (${s.lastStatus == 'FAILED'} ? 'er' : 'gy')" th:text="${s.lastStatus ?: 'Not scanned'}"></span> <span th:if="${s.lastError != null}" th:text="${s.lastError}"></span></div>
+        </td>
+        <td><form th:action="@{/admin/engine/scan/{id}(id=${o.id})}" method="post"><button class="btn sm">Scan now</button></form></td>
+      </tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>Effective engine settings</h2>
+    <div class="mu">Change these in application.yml (or environment variables) and restart.</div>
+    <div class="fg" style="margin-top:8px">
+      <div>Enabled: <b th:text="${cfg.enabled}"></b></div><div>Scan check cron: <b th:text="${cfg.discoverCron}"></b></div>
+      <div>Tracker cron: <b th:text="${cfg.trackerCron}"></b></div><div>Hot / cold interval (hours): <b th:text="${cfg.hotIntervalHours} + ' / ' + ${cfg.coldIntervalHours}"></b></div>
+      <div>Respect robots.txt: <b th:text="${cfg.respectRobots}"></b></div><div>PDF deep scan: <b th:text="${cfg.pdfDeepScan}"></b></div>
+      <div>Request delay (ms): <b th:text="${cfg.requestDelayMs}"></b></div><div>Adapters: <b th:text="${adapterTypes}"></b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Scan log: what was found and what was not</h2>
+    <div class="sc"><table class="l">
+      <tr><th>When</th><th>Type</th><th>Subject</th><th>Result</th><th>Found</th><th>New</th><th>Message</th></tr>
+      <tr th:each="l : ${logs}">
+        <td th:text="${@fmt.dt(l.at)}"></td><td th:text="${l.kind}"></td><td th:text="${l.subject}"></td>
+        <td><span class="chip" th:classappend="${l.ok} ? 'ok' : 'er'" th:text="${l.ok} ? 'OK' : 'FAILED'"></span></td>
+        <td th:text="${l.found}"></td><td th:text="${l.created}"></td><td th:text="${l.message}"></td>
+      </tr>
+      <tr th:if="${logs.isEmpty()}"><td colspan="7" class="mu">No scans yet.</td></tr>
+    </table></div>
+  </div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

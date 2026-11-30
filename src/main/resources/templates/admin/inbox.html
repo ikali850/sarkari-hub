@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/fragments :: head('Inbox')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('inbox')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <h1>Inbox</h1>
+  <h2>Comments</h2>
+  <div class="card" th:each="c : ${comments}">
+    <div class="row"><span><b th:text="${c.name}"></b> on <a th:href="@{/admin/recruitments/{id}(id=${c.recruitment.id})}" th:text="${c.recruitment.title}"></a>
+      <span class="mu" th:text="${@fmt.dt(c.createdAt)}"></span></span>
+      <span class="chip" th:classappend="${c.status.name() == 'APPROVED'} ? 'ok' : (${c.status.name() == 'SPAM'} ? 'er' : 'wa')" th:text="${c.status}"></span></div>
+    <p th:text="${c.text}"></p>
+    <form th:action="@{/admin/inbox/comments/{id}(id=${c.id})}" method="post" class="ctl">
+      <input name="reply" th:value="${c.adminReply}" maxlength="500" placeholder="Public reply (optional)" style="flex:1;min-width:200px;width:auto">
+      <button class="btn p sm" name="status" value="APPROVED">Approve</button>
+      <button class="btn sm" name="status" value="SPAM">Spam</button>
+      <button class="btn sm" name="status" value="PENDING">Pending</button>
+    </form>
+    <form th:action="@{/admin/inbox/comments/{id}/delete(id=${c.id})}" method="post" data-confirm="Delete this comment?" class="ctl"><button class="btn d sm">Delete</button></form>
+  </div>
+  <div class="card mu" th:if="${comments.isEmpty()}">No comments.</div>
+
+  <h2>Contact messages</h2>
+  <div class="card" th:each="m : ${messages}">
+    <div class="row"><span><b th:text="${m.name}"></b> <span class="mu" th:text="${m.email} + ' · ' + ${@fmt.dt(m.createdAt)}"></span></span>
+      <span class="chip" th:classappend="${m.status.name() == 'NEW'} ? 'wa' : 'gy'" th:text="${m.status}"></span></div>
+    <div class="mu" th:text="${m.subject}"></div>
+    <p th:text="${m.message}"></p>
+    <div class="ctl">
+      <a class="btn sm" th:href="'mailto:' + ${m.email}">Reply by email</a>
+      <form th:action="@{/admin/inbox/messages/{id}(id=${m.id})}" method="post"><input type="hidden" name="status" value="READ"><button class="btn sm">Mark read</button></form>
+      <form th:action="@{/admin/inbox/messages/{id}(id=${m.id})}" method="post"><input type="hidden" name="status" value="CLOSED"><button class="btn sm">Close</button></form>
+      <form th:action="@{/admin/inbox/messages/{id}/delete(id=${m.id})}" method="post" data-confirm="Delete this message?"><button class="btn d sm">Delete</button></form>
+    </div>
+  </div>
+  <div class="card mu" th:if="${messages.isEmpty()}">No messages.</div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

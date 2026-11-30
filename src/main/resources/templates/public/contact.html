@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{public/fragments :: head('Contact us')}"></head>
+<body>
+<header th:replace="~{public/fragments :: header('')}"></header>
+<main class="pm">
+  <div th:replace="~{public/fragments :: messages}"></div>
+  <div class="pbody" style="max-width:560px">
+    <h1>Contact us</h1>
+    <p class="mu">Questions, corrections or advertising? Send a message and we will reply by email.</p>
+    <form th:action="@{/contact}" method="post" th:object="${contact}">
+      <input th:field="*{name}" th:errorclass="field-err" placeholder="Your name" maxlength="60" required><div class="err" th:errors="*{name}"></div>
+      <input type="email" th:field="*{email}" th:errorclass="field-err" placeholder="Your email" maxlength="120" required><div class="err" th:errors="*{email}"></div>
+      <input th:field="*{subject}" placeholder="Subject" maxlength="100">
+      <textarea th:field="*{message}" th:errorclass="field-err" rows="5" maxlength="1000" placeholder="Your message" required></textarea><div class="err" th:errors="*{message}"></div>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="ctl"><button class="btn p" type="submit">Send message</button></div>
+    </form>
+  </div>
+</main>
+<footer th:replace="~{public/fragments :: footer}"></footer>
+<nav th:replace="~{public/fragments :: bottomnav('')}"></nav>
+<div th:replace="~{public/fragments :: scripts}"></div>
+</body>
+</html>

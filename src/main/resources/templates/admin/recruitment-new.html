@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head th:replace="~{admin/fragments :: head('New recruitment')}"></head>
+
+<body>
+  <aside th:replace="~{admin/fragments :: nav('recs')}"></aside>
+  <main class="adm-main">
+    <div th:replace="~{admin/fragments :: flash}"></div>
+    <h1>New recruitment</h1>
+    <form class="card" th:object="${recruitment}" method="post" th:action="@{/admin/recruitments}">
+      <div class="errbox" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+      <div class="fg">
+        <div class="f"><label>Organization</label>
+          <select name="organizationId" required>
+            <option value="">Choose</option>
+            <option th:each="o : ${orgs}" th:value="${o.id}" th:text="${o.shortName} + ' · ' + ${o.name}"
+              th:selected="${organizationId != null && organizationId == o.id}"></option>
+          </select>
+          <button type="button" class="btn sm" popovertarget="orgPop" style="margin-top:6px">Not in the list? + Create
+            organization</button>
+        </div>
+        <div class="f"><label>Title</label><input th:field="*{title}" th:errorclass="field-err" maxlength="200"
+            required>
+          <div class="err" th:errors="*{title}"></div>
+        </div>
+        <div class="f"><label>Advertisement number</label><input th:field="*{advertisementNo}" maxlength="60"></div>
+        <div class="f"><label>Year</label><input type="number" th:field="*{year}">
+          <div class="err" th:errors="*{year}"></div>
+        </div>
+        <div class="f"><label>Total vacancies</label><input type="number" min="0" th:field="*{vacancies}">
+          <div class="err" th:errors="*{vacancies}"></div>
+        </div>
+        <div class="f"><label>Assigned editor</label>
+          <select name="editorId">
+            <option value="">Choose automatically (least tasks)</option>
+            <option th:each="u : ${editors}" th:value="${u.id}" th:text="${u.name}"></option>
+          </select>
+        </div>
+      </div>
+      <div class="f"><label>Short summary</label><input th:field="*{summary}" maxlength="400"></div>
+      <h3>Phases</h3>
+      <label style="font-size:14px;color:var(--tx)"><input type="radio" name="template" value="std" checked>Standard
+        flow: Notification, Application, Admit Card, Exam, Result, Physical Test, Final Result</label>
+      <label style="font-size:14px;color:var(--tx)"><input type="radio" name="template" value="common">Common phases
+        only (several posts in one notice, add post groups next)</label>
+      <label style="font-size:14px;color:var(--tx)"><input type="radio" name="template" value="none">None, I will add
+        them myself</label>
+      <label style="font-size:14px;color:var(--tx);margin-top:8px"><input type="checkbox" name="confirmDuplicate"
+          value="true">Create even if it looks like a duplicate</label>
+      <div class="ctl"><button class="btn p" type="submit">Create</button><a class="btn"
+          th:href="@{/admin/recruitments}">Cancel</a></div>
+    </form>
+    <div id="orgPop" popover
+      style="width:min(720px,94vw);max-height:90vh;overflow:auto;padding:16px;border:1px solid rgba(100,116,139,.4);border-radius:14px;background:var(--card,#fff);color:var(--tx,inherit)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">New organization</h3>
+        <button type="button" class="btn sm" popovertarget="orgPop" popovertargetaction="hide">Close</button>
+      </div>
+      <form method="post" th:action="@{/admin/orgs}">
+        <div class="fg">
+          <div class="f"><label for="pName">Name</label><input id="pName" name="name" maxlength="160" required></div>
+          <div class="f"><label for="pShort">Short name (unique)</label><input id="pShort" name="shortName"
+              maxlength="20" required></div>
+          <div class="f"><label for="pType">Type (for example Central Government)</label><input id="pType" name="type"
+              maxlength="60"></div>
+          <div class="f"><label for="pState">State</label><input id="pState" name="state" maxlength="60"></div>
+          <div class="f"><label for="pMobile">Mobile</label><input id="pMobile" type="tel" name="mobile" maxlength="60">
+          </div>
+          <div class="f"><label for="pEmail">Email</label><input id="pEmail" type="email" name="email" maxlength="60">
+          </div>
+          <div class="f"><label for="pAddress">Address</label><input id="pAddress" name="address" maxlength="60"></div>
+          <div class="f"><label for="pWeb">Website</label><input id="pWeb" name="website" maxlength="255"
+              placeholder="https://..."></div>
+          <div class="f"><label for="pImp">Importance (1 to 5), used for priority</label><input id="pImp" type="number"
+              name="importance" min="1" max="5" value="3"></div>
+          <div class="f"><label for="pScan">Scan frequency</label>
+            <select id="pScan" name="scanFrequency">
+              <option value="DAILY">Daily</option>
+              <option value="WEEKLY">Weekly</option>
+            </select>
+          </div>
+          <div class="f"><label>&nbsp;</label><label style="font-size:14px;color:var(--tx)"><input type="checkbox"
+                name="monitoringEnabled" value="true" checked>Monitoring enabled</label></div>
+        </div>
+        <div class="f"><label for="pDesc">About this organization</label>
+          <textarea id="pDesc" name="organizationDescription" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div class="ctl"><button class="btn p" type="submit">Create organization</button></div>
+      </form>
+    </div>
+  </main>
+  <div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Something went wrong</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div style="max-width:520px;margin:10vh auto;padding:0 16px;text-align:center">
+  <h1 th:text="${status == 404} ? 'Page not found' : (${status == 403} ? 'Not allowed' : (${status == 429} ? 'Too many requests' : 'Something went wrong'))">Error</h1>
+  <p class="mu" th:text="${status == 404} ? 'The page does not exist or is no longer available.' : (${status == 403} ? 'You do not have access to this page.' : 'Please try again in a moment.')"></p>
+  <a class="btn p" th:href="@{/}">Go to homepage</a>
+</div>
+</body>
+</html>

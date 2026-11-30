@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{admin/fragments :: head('Recruitments')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('recs')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <div class="row"><h1>Recruitments</h1><a class="btn p" th:href="@{/admin/recruitments/new}">New recruitment</a></div>
+  <div class="card">
+    <form method="get" th:action="@{/admin/recruitments}" class="ctl" style="margin-top:0">
+      <input name="q" th:value="${q}" placeholder="Search title or advertisement number" style="flex:1;min-width:200px;width:auto">
+      <select name="org" style="width:auto"><option value="">All organizations</option><option th:each="o : ${orgs}" th:value="${o.id}" th:text="${o.shortName}" th:selected="${org != null && org == o.id}"></option></select>
+      <select name="status" style="width:auto"><option value="">All statuses</option><option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${status == s}"></option></select>
+      <button class="btn">Filter</button>
+    </form>
+    <div class="sc"><table class="l" style="margin-top:10px">
+      <tr><th>Title</th><th>Organization</th><th>Category</th><th>Priority</th><th>Status</th><th>Current phase</th><th>Editor</th></tr>
+      <tr th:each="r : ${page.content}">
+        <td><a th:href="@{/admin/recruitments/{id}(id=${r.id})}" th:text="${r.title}">x</a><div class="mu" th:text="'/job/' + ${r.slug}"></div></td>
+        <td th:text="${r.organization.shortName}"></td>
+        <td th:text="${@recruitmentService.category(r).label}"></td>
+        <td><span class="chip" th:classappend="${@priorityService.level(r).name()}" th:text="${@priorityService.level(r)}"></span></td>
+        <td><span class="chip" th:classappend="'st-' + ${r.status.name().toLowerCase()}" th:text="${r.status}"></span> <span class="chip ok" th:if="${r.published}">Published</span></td>
+        <td th:text="${@trackingService.currentStatus(r)}"></td>
+        <td th:text="${r.assignedEditor != null} ? ${r.assignedEditor.name} : '-'"></td>
+      </tr>
+      <tr th:if="${page.content.isEmpty()}"><td colspan="7" class="mu">No recruitments match.</td></tr>
+    </table></div>
+    <div class="ctl" style="justify-content:center">
+      <a class="btn" th:if="${page.hasPrevious()}" th:href="@{/admin/recruitments(q=${q},org=${org},status=${status},page=${page.number - 1})}">Previous</a>
+      <span class="mu" th:text="'Page ' + ${page.number + 1} + ' of ' + ${page.totalPages == 0 ? 1 : page.totalPages} + ' (' + ${page.totalElements} + ' recruitments)'"></span>
+      <a class="btn" th:if="${page.hasNext()}" th:href="@{/admin/recruitments(q=${q},org=${org},status=${status},page=${page.number + 1})}">Next</a>
+    </div>
+  </div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

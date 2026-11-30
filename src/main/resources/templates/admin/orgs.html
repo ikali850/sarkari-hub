@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{admin/fragments :: head('Organizations')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('orgs')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <div class="row"><h1>Organizations</h1><a sec:authorize="hasRole('ADMIN')" class="btn p" th:href="@{/admin/orgs/new}">New organization</a></div>
+  <div class="card">
+    <form method="get" th:action="@{/admin/orgs}" class="ctl" style="margin-top:0">
+      <input name="q" th:value="${q}" placeholder="Search by name, short name or state" style="flex:1;width:auto"><button class="btn">Search</button>
+    </form>
+    <div class="sc"><table class="l" style="margin-top:10px">
+      <tr><th>Short</th><th>Name</th><th>State</th><th>Scan</th><th>Sources</th><th>Recruitments</th></tr>
+      <tr th:each="o : ${orgs}">
+        <td><a th:href="@{/admin/orgs/{id}(id=${o.id})}" th:text="${o.shortName}"></a></td>
+        <td th:text="${o.name}"></td><td th:text="${o.state}"></td>
+        <td><span class="chip" th:classappend="${o.monitoringEnabled} ? 'ok' : 'gy'" th:text="${o.monitoringEnabled} ? ${o.scanFrequency} : 'Off'"></span></td>
+        <td th:text="${o.sources.size()}"></td>
+        <td><a th:href="@{/admin/recruitments(org=${o.id})}">View</a></td>
+      </tr>
+      <tr th:if="${orgs.isEmpty()}"><td colspan="6" class="mu">No organizations found.</td></tr>
+    </table></div>
+  </div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

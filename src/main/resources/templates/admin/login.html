@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <title>Admin login</title><link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div style="max-width:380px;margin:8vh auto;padding:0 16px">
+  <h1 th:text="${site.name} + ' admin'">Admin</h1>
+  <div class="card">
+    <div class="errbox" th:if="${param.error}">Invalid email or password, or the account is disabled or temporarily locked.</div>
+    <form th:action="@{/admin/login}" method="post">
+      <label class="mu" for="username">Email</label>
+      <input id="username" name="username" type="email" autocomplete="username" required autofocus>
+      <label class="mu" for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div class="ctl"><button class="btn p" type="submit">Sign in</button></div>
+    </form>
+  </div>
+  <p class="mu">Accounts lock for a while after repeated wrong passwords.</p>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

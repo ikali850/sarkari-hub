@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/sarkarihub;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+  h2:
+    console:
+      enabled: false
+  thymeleaf:
+    cache: false
+app:
+  seed-demo: true
+  admin:
+    password: ${APP_ADMIN_PASSWORD:Admin@12345}   # dev only. Change it after the first login.

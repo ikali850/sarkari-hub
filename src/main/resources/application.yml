@@ -1,0 +1,68 @@
+# ===== SarkariHub main configuration =====
+# Profiles: dev (H2 file database, demo data) and prod (MySQL). Default profile is dev.
+spring:
+  application:
+    name: sarkarihub
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: true
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  thymeleaf:
+    cache: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: strict
+  error:
+    include-message: never
+    include-stacktrace: never
+  forward-headers-strategy: framework   # needed behind nginx / a load balancer
+
+app:
+  site:
+    name: SarkariHub
+    tagline: Latest government jobs, admit cards and results in one place
+    contact-email: contact@example.com
+    footer: Independent job information portal. We are not affiliated with any government body. Always verify details on the official website.
+  admin:                      # created on first start only, when no user exists
+    email: ${APP_ADMIN_EMAIL:admin@example.com}
+    name: Administrator
+    password: ${APP_ADMIN_PASSWORD:}
+  seed-demo: false
+  ui:
+    per-page: 12
+    home-box-size: 8
+    trending-size: 10
+  security:
+    max-failed-attempts: 5
+    lock-minutes: 15
+    rate-limit-per-minute: 10   # public forms and login, per IP
+  engine:
+    enabled: true
+    user-agent: "SarkariHubBot/1.0 (+https://your-site.example/bot)"
+    timeout-ms: 15000
+    retries: 2
+    request-delay-ms: 1500
+    max-items-per-page: 200
+    respect-robots: true
+    discover-cron: "0 5 * * * *"
+    tracker-cron: "0 20 */2 * * *"
+    hot-interval-hours: 3
+    cold-interval-hours: 24
+    noise-threshold: 40
+    pdf-deep-scan: true
+    pdf-max-pages: 2
+    max-pdf-per-run: 15
+    recruitment-keywords: [recruitment, vacancy, vacancies, bharti, notification, advertisement, online form, apply online, posts, भर्ती, विज्ञापन]
+    noise-keywords: [tender, quotation, holiday, circular, tour, auction, transfer, seniority, rti, canteen, purchase, empanelment]
+    update-keywords: [extended, extension, revised, corrigendum, addendum, postponed, rescheduled, amended, date change, तिथि]

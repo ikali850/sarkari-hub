@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head th:replace="~{admin/fragments :: head('Organization')}"></head>
+
+<body>
+  <aside th:replace="~{admin/fragments :: nav('orgs')}"></aside>
+  <main class="adm-main">
+    <div th:replace="~{admin/fragments :: flash}"></div>
+    <h1 th:text="${isNew} ? 'New organization' : 'Edit organization'">Organization</h1>
+    <form class="card" th:object="${org}" method="post"
+      th:action="${isNew} ? @{/admin/orgs} : @{/admin/orgs/{id}(id=${org.id})}">
+      <div class="errbox" th:if="${#fields.hasErrors('*')}">Please correct the highlighted fields.</div>
+      <div class="fg">
+        <div class="f"><label for="name">Name</label><input id="name" th:field="*{name}" th:errorclass="field-err"
+            maxlength="160" required>
+          <div class="err" th:errors="*{name}"></div>
+        </div>
+        <div class="f"><label for="shortName">Short name (unique)</label><input id="shortName" th:field="*{shortName}"
+            th:errorclass="field-err" maxlength="20" required>
+          <div class="err" th:errors="*{shortName}"></div>
+        </div>
+        <div class="f"><label for="type">State Or Central</label><input id="type"
+            th:field="*{type}" maxlength="60">
+          <div class="err" th:errors="*{type}"></div>
+        </div>
+        <div class="f"><label for="state">State</label><input id="state" th:field="*{state}" maxlength="60">
+          <div class="err" th:errors="*{state}"></div>
+        </div>
+        <div class="f"><label for="mobile">Mobile</label><input id="mobile" type="tel" th:field="*{mobile}"
+            th:errorclass="field-err" maxlength="60">
+          <div class="err" th:errors="*{mobile}"></div>
+        </div>
+        <div class="f"><label for="email">Email</label><input id="email" type="email" th:field="*{email}"
+            th:errorclass="field-err" maxlength="60">
+          <div class="err" th:errors="*{email}"></div>
+        </div>
+        <div class="f"><label for="address">Address</label><input id="address" th:field="*{address}" maxlength="60">
+          <div class="err" th:errors="*{address}"></div>
+        </div>
+        <div class="f"><label for="website">Website</label><input id="website" th:field="*{website}"
+            th:errorclass="field-err" placeholder="https://..." maxlength="255">
+          <div class="err" th:errors="*{website}"></div>
+        </div>
+        <div class="f"><label for="importance">Importance (1 to 5), used for priority</label><input id="importance"
+            type="number" min="1" max="5" th:field="*{importance}">
+          <div class="err" th:errors="*{importance}"></div>
+        </div>
+        <div class="f"><label for="scanFrequency">Scan frequency</label>
+          <select id="scanFrequency" th:field="*{scanFrequency}">
+            <option value="DAILY">Daily</option>
+            <option value="WEEKLY">Weekly</option>
+          </select>
+        </div>
+        <div class="f"><label>&nbsp;</label><label style="font-size:14px;color:var(--tx)"><input type="checkbox"
+              th:field="*{monitoringEnabled}">Monitoring enabled</label></div>
+      </div>
+      <div class="f"><label for="organizationDescription">About this organization</label>
+        <textarea id="organizationDescription" th:field="*{organizationDescription}" rows="3"
+          maxlength="2000"></textarea>
+      </div>
+      <div class="ctl"><button class="btn p" type="submit">Save</button><a class="btn"
+          th:href="@{/admin/orgs}">Cancel</a></div>
+    </form>
+  </main>
+  <div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+
+</html>

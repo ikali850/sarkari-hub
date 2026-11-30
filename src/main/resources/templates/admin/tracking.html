@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{admin/fragments :: head('Tracking queue')}"></head>
+<body>
+<aside th:replace="~{admin/fragments :: nav('tracking')}"></aside>
+<main class="adm-main">
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <h1>Tracking queue</h1>
+  <div class="g">
+    <div class="card"><b th:text="${autoCount}">0</b><span class="mu">Engine monitoring</span></div>
+    <div class="card"><b th:text="${manualCount}">0</b><span class="mu">Manual tracking</span></div>
+    <div class="card"><b th:text="${overdueCount}">0</b><span class="mu">Overdue: check manually</span></div>
+  </div>
+  <div class="card">
+    <p class="mu">Every row is a phase that is now waiting for an official release (admit card, result and so on). A task is created for it automatically. If the engine does not find it, the row turns overdue: check the official source yourself, then press Mark released, or change the date.</p>
+    <form method="get" th:action="@{/admin/tracking}" class="ctl" style="margin-top:0">
+      <input name="q" th:value="${q}" placeholder="Search recruitment, post group or phase" style="flex:1;min-width:200px;width:auto">
+      <select name="filter" style="width:auto">
+        <option value="" th:selected="${filter == ''}">All</option><option value="auto" th:selected="${filter == 'auto'}">Auto only</option>
+        <option value="manual" th:selected="${filter == 'manual'}">Manual only</option><option value="overdue" th:selected="${filter == 'overdue'}">Overdue only</option>
+      </select>
+      <button class="btn">Filter</button>
+    </form>
+    <div class="ctl" sec:authorize="hasRole('ADMIN')"><form th:action="@{/admin/engine/track-all}" method="post"><input type="hidden" name="force" value="true"><button class="btn p">Check all watched phases now</button></form></div>
+    <div class="sc"><table class="l" style="margin-top:10px">
+      <tr><th>Recruitment</th><th>Phase</th><th>Expected</th><th>Priority</th><th>Last check</th><th>Actions</th></tr>
+      <tr th:each="w : ${items}">
+        <td><a th:href="@{/admin/recruitments/{id}(id=${w.r().id})}" th:text="${w.r().title}">x</a><div class="mu" th:if="${!w.group().isBlank()}" th:text="${w.group()}"></div><div class="mu" th:text="${w.r().organization.shortName}"></div></td>
+        <td><span th:text="${w.p().name}">Admit Card</span><br><span class="chip" th:classappend="${w.manual()} ? 'wa' : 'pr'" th:text="${w.manual()} ? 'Manual' : 'Auto'"></span></td>
+        <td><span th:text="${@fmt.ld(w.p().expectedDate)}"></span><br><span class="chip er" th:if="${w.overdueDays() > 0}" th:text="${w.overdueDays()} + ' days overdue'"></span></td>
+        <td><span class="chip" th:classappend="${w.level().name()}" th:text="${w.level()}"></span></td>
+        <td class="mu"><span th:text="${w.p().lastCheckResult ?: 'Not checked yet'}"></span><br><span th:text="${@fmt.dt(w.p().lastCheckAt)}"></span></td>
+        <td>
+          <div class="ctl" style="margin:0">
+            <form th:action="@{/admin/tracking/phases/{id}/released(id=${w.p().id})}" method="post"><button class="btn p sm">Mark released</button></form>
+            <form th:action="@{/admin/tracking/phases/{id}/checked(id=${w.p().id})}" method="post"><button class="btn sm">Checked today, not out</button></form>
+            <form sec:authorize="hasRole('ADMIN')" th:action="@{/admin/engine/track/{id}(id=${w.p().id})}" method="post"><button class="btn sm">Check now</button></form>
+          </div>
+          <form th:action="@{/admin/tracking/phases/{id}/postpone(id=${w.p().id})}" method="post" class="ctl">
+            <input type="date" name="newDate" required style="width:auto"><input name="reason" placeholder="Reason" maxlength="300" style="width:auto"><button class="btn sm">Change date</button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${items.isEmpty()}"><td colspan="6" class="mu">Nothing to track right now.</td></tr>
+    </table></div>
+  </div>
+</main>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>
